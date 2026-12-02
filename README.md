@@ -144,6 +144,29 @@ npx ccusage@latest claude daily --json > claude-usage.json
 
 Open the page, expand "Load your own usage export", and choose that file or paste its contents. The data stays in that browser. To publish a card with your numbers in it, set `BAKED` at the top of the script to the parsed rows.
 
+### Combined card: Wrapped plus the token calendar
+
+`heptagon-year/combine.mjs` takes a 9:16 story card the skill made, removes the Code clock bar graph, and puts the heptagon calendar in its place, with a key beside it listing the tokens used in each of the 24 hours of the day.
+
+![Vibe Code Wrapped with the token calendar](example/preview-tokens.png)
+
+<sub>Above: `example/index-tokens.html`. The git stats are real. The token numbers are sample data, and the tile says so.</sub>
+
+Run it on the machine where you use Claude Code. Node only, no install:
+
+```bash
+node heptagon-year/combine.mjs --card example/index.html --out card-tokens.html
+```
+
+It reads `~/.claude/projects/**/*.jsonl` (token counts and timestamps only, never message text), buckets by your local date and hour, and writes static HTML. Nothing leaves the machine. ccusage has no hour-of-day report, which is why this reads the logs itself.
+
+- `--export claude-usage.json` writes the daily and hourly numbers to a file. `--usage claude-usage.json` builds from that file on another machine.
+- `--sample` uses placeholder numbers and labels the tile "Sample data".
+- `--no-cache-reads` leaves cache-read tokens out of every count.
+- `--logs <dir>` points at a different Claude config dir.
+
+Story format only. The 4:5 feed card has no room for it and the script refuses it. The script trims the hero number and the era cells to pay for the taller tile; after it runs, content overflow on the 1080x1920 stage is 0.
+
 Two things to know:
 
 - **Claude Code keeps 30 days of logs by default.** Unless `cleanupPeriodDays` was raised in `~/.claude/settings.json`, older days will be empty.
