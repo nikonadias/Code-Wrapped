@@ -1,4 +1,4 @@
-# Vibe Code Wrapped
+# Code Wrapped
 
 A Claude Code skill that turns a git repo's history into a shareable, Spotify-Wrapped style stats card.
 
@@ -11,7 +11,7 @@ Point it at a repo. It asks you a few questions, reads the log, does the math, a
 
 Same numbers, same markup, denser type in the 4:5. Self-contained HTML comes along too, if you want to re-theme or open it on a phone.
 
-![Vibe Code Wrapped, 4:5 feed card](example/preview-feed.png)
+![Code Wrapped, 4:5 feed card](example/preview-feed.png)
 
 <sub>Above: the 4:5 feed card. The 9:16 story version is <a href="example/preview.png">example/preview.png</a>.</sub>
 
@@ -93,7 +93,7 @@ For a project-local install instead, drop it in `.claude/skills/code-wrapped/` i
 /code-wrapped
 ```
 
-Or just ask: "make me a vibe code wrapped for this repo."
+Or just ask: "make me a code wrapped for this repo."
 
 Optional inputs, if you would rather not be asked:
 
@@ -144,13 +144,20 @@ npx ccusage@latest claude daily --json > claude-usage.json
 
 Open the page, expand "Load your own usage export", and choose that file or paste its contents. The data stays in that browser. To publish a card with your numbers in it, set `BAKED` at the top of the script to the parsed rows.
 
-### Combined card: Wrapped plus the token calendar
+### Combined card: Wrapped plus the token radar
 
-`heptagon-year/combine.mjs` takes a 9:16 story card the skill made, removes the Code clock bar graph, and puts the heptagon calendar in its place, with a key beside it listing the tokens used in each of the 24 hours of the day.
+`heptagon-year/combine.mjs` takes a 9:16 story card the skill made and rebuilds it around one drawing that replaces the Code clock bar graph: the heptagon calendar, hour by hour, read like a weather radar.
 
-![Vibe Code Wrapped with the token calendar](example/preview-tokens.png)
+![Code Wrapped with the token radar](example/preview-tokens.png)
 
-<sub>Above: `example/index-tokens.html`. The git stats are real. The token numbers are sample data, and the tile says so.</sub>
+<sub>Above: `example/index-tokens.html`. The git stats are real. The token numbers are sample data, and the card says so.</sub>
+
+How to read it:
+
+- **Around the heptagon is the time of week.** Each side is a weekday, each corner is midnight, and a day is 24 slices along its side.
+- **Outward is weeks.** The centre is a year ago, the rim is this week. Dashed rings mark the quarters.
+- **Colour is tokens used in that hour**, in six stepped bands. The key under the radar gives the token amount where each band starts.
+- The white line is now.
 
 Run it on the machine where you use Claude Code. Node only, no install:
 
@@ -160,12 +167,12 @@ node heptagon-year/combine.mjs --card example/index.html --out card-tokens.html
 
 It reads `~/.claude/projects/**/*.jsonl` (token counts and timestamps only, never message text), buckets by your local date and hour, and writes static HTML. Nothing leaves the machine. ccusage has no hour-of-day report, which is why this reads the logs itself.
 
-- `--export claude-usage.json` writes the daily and hourly numbers to a file. `--usage claude-usage.json` builds from that file on another machine.
-- `--sample` uses placeholder numbers and labels the tile "Sample data".
+- `--export claude-usage.json` writes the daily and hour-by-hour numbers to a file. `--usage claude-usage.json` builds from that file on another machine.
+- `--sample` uses placeholder numbers and labels the card "Sample data".
 - `--no-cache-reads` leaves cache-read tokens out of every count.
 - `--logs <dir>` points at a different Claude config dir.
 
-Story format only. The 4:5 feed card has no room for it and the script refuses it. The script trims the hero number and the era cells to pay for the taller tile; after it runs, content overflow on the 1080x1920 stage is 0.
+Story format only. The 4:5 feed card has no room for it and the script refuses it. Lines, files, commits and hours move to a strip under the radar and docs vs code becomes a slim bar; content overflow on the 1080x1920 stage is 0. The radar bands are the one place a card leaves the single-accent rule, on purpose.
 
 Two things to know:
 

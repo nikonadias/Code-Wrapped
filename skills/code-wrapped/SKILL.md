@@ -1,9 +1,9 @@
 ---
 name: code-wrapped
-description: Generate a shareable "Vibe Code Wrapped" stats card (Spotify-Wrapped style) from a git repo's history — lines written, commits, files, focused hours, a 24-hour coding clock with a labelled y-axis, a docs-vs-code split, and an era time-machine (how long the same work would have taken in 2000/2010/2020/Nov 2025 vs what it actually took with an AI coding tool). Use when the user asks for a "vibe code wrapped", "code wrapped", "coding wrapped", "git wrapped", a coding-stats card, or a year/sprint-in-review graphic for a repository.
+description: Generate a shareable "Code Wrapped" stats card (Spotify-Wrapped style) from a git repo's history — lines written, commits, files, focused hours, a 24-hour coding clock with a labelled y-axis, a docs-vs-code split, and an era time-machine (how long the same work would have taken in 2000/2010/2020/Nov 2025 vs what it actually took with an AI coding tool). Use when the user asks for a "code wrapped", "code wrapped", "coding wrapped", "git wrapped", a coding-stats card, or a year/sprint-in-review graphic for a repository.
 ---
 
-# Vibe Code Wrapped
+# Code Wrapped
 
 Produces a self-contained, Instagram-shareable HTML card in **two formats, and you render both every time**:
 
