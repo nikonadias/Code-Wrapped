@@ -132,6 +132,23 @@ The stage uses `justify-content:space-between`, so spare vertical room spreads e
 
 `example/` holds a real card in both formats - `preview-feed.png` / `index-feed.html` (4:5) and `preview.png` / `index.html` (9:16) - generated from a private repo over 2026-05-07 to 2026-08-25: 781K lines, 3,733 files, 1,466 commits, 188 focused hours, peak hour 8pm.
 
+## Heptagon Year (token usage)
+
+`heptagon-year/index.html` is a second, separate card: 365 days of Claude Code token usage drawn as a heptagon spiral, in the Skeypr week-wheel style. Each side is a weekday, each lap is a week, the centre is a year ago and the rim is today. It is one self-contained HTML file and it is built for a phone: tap or drag the spiral, or step day by day with the arrows.
+
+It ships with sample data and says so on the page. To load real numbers:
+
+```bash
+npx ccusage@latest claude daily --json > claude-usage.json
+```
+
+Open the page, expand "Load your own usage export", and choose that file or paste its contents. The data stays in that browser. To publish a card with your numbers in it, set `BAKED` at the top of the script to the parsed rows.
+
+Two things to know:
+
+- **Claude Code keeps 30 days of logs by default.** Unless `cleanupPeriodDays` was raised in `~/.claude/settings.json`, older days will be empty.
+- **The cost figure is an API-rate estimate from ccusage**, not what a subscription was billed.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
