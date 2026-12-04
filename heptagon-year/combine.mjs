@@ -2,12 +2,12 @@
 // Combine a Code Wrapped story card with the heptagon token radar.
 //
 // Takes a 9:16 card the code-wrapped skill made and rebuilds it around one
-// drawing, which replaces the "Code clock" bar graph: a heptagon spiral of the
-// last 365 days of Claude Code tokens, hour by hour, read like a weather radar.
-//   - around the heptagon = time of week. Each side is a weekday, midnight at
-//     each corner, 24 hour slices along the side
-//   - outward = weeks. Centre is a year ago, the rim is this week
-//   - colour = tokens used in that hour, in stepped radar bands with a key
+// drawing, which replaces the "Code clock" bar graph: the Skeypr week wheel,
+// laid out the way the app lays it out, holding the last 365 days of tokens.
+//   - one face per weekday, today's face at the bottom
+//   - each face splits into an AM half and a PM half
+//   - the hub is midnight, the outer edge is noon
+//   - every weekday-hour cell shows its token total, in stepped radar colours
 //
 // Read-only on your logs. No network, no dependencies. Output is static HTML.
 //
@@ -220,122 +220,112 @@ function thresholds(max) {
 }
 const bandOf = (v, th) => { let b = 0; for (let i = 1; i < th.length; i++) if (v >= th[i]) b = i; return b; };
 
+// The Skeypr week wheel, exactly as the app lays it out (WeekView +
+// HeptagonElementBands): one heptagon is one week, one face is one day, today's
+// face sits at the bottom. Each face splits at its bisector into an AM half
+// (first) and a PM half (second). Radially the hub is midnight and the outer
+// edge is noon, so AM hours climb outward and PM hours come back in.
+// The last 365 days are folded onto that one week: each cell is every token
+// used in that weekday-hour, coloured like a weather radar and labelled.
 function radar(u) {
   const dates = window365();
-  const W = 1080, H = 960, CX = 540, CY = 474;
-  const R0 = 92, RMAX = 430, STEP = (2 * Math.PI) / 7, ROT = -Math.PI / 2;
-  const startDow = dates[0].getDay();
-  const maxK = Math.floor((DAYS - 1 + startDow) / 7);
-  const pitch = (RMAX - R0) / (maxK + 2);
-  const th = pitch - 0.9;
-  const vx = (i, R) => [CX + R * Math.cos(ROT + i * STEP), CY + R * Math.sin(ROT + i * STEP)];
-  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-  const pt = (p) => p[0].toFixed(1) + ',' + p[1].toFixed(1);
+  const W = 1080, H = 960, CX = 540, CY = 474, R = 430, INNER = 0.3, STEP = (2 * Math.PI) / 7;
+  const today = dates[DAYS - 1].getDay();
+  const ROT = Math.PI / 2 - (today + 0.5) * STEP; // active day's face at the bottom
   const f1 = (n) => n.toFixed(1);
-  // Point on the spiral for week k, weekday w, day fraction t, pushed out by `out`.
-  const at = (k, w, t, out) => lerp(vx(w, R0 + (k + w / 7) * pitch + out), vx(w + 1, R0 + (k + (w + 1) / 7) * pitch + out), t);
+  const radius = (frac) => R * (INNER + (1 - INNER) * frac);
+  // Same lerp the app uses: a point at ring radius r, fraction t along day face i.
+  const fp = (i, r, t) => {
+    const a0 = ROT + i * STEP, a1 = ROT + (i + 1) * STEP;
+    const x0 = CX + r * Math.cos(a0), y0 = CY + r * Math.sin(a0);
+    return [x0 + (CX + r * Math.cos(a1) - x0) * t, y0 + (CY + r * Math.sin(a1) - y0) * t];
+  };
+  const pt = (p) => f1(p[0]) + ',' + f1(p[1]);
+  const ring = (r) => { const o = []; for (let i = 0; i < 7; i++) o.push(pt(fp(i, r, 0))); return o.join(' '); };
+  const hex = (a, b, t) => '#' + [0, 2, 4].map((k) => Math.round(parseInt(a.slice(1 + k, 3 + k), 16) * (1 - t) + parseInt(b.slice(1 + k, 3 + k), 16) * t).toString(16).padStart(2, '0')).join('');
 
-  let total = 0, max = 0, peak = null;
+  // Fold the year onto the week: grid[weekday][hour].
+  const grid = Array.from({ length: 7 }, () => new Array(24).fill(0));
   dates.forEach((d) => {
     const hrs = hoursOf(u.days[dayKey(d)]);
-    if (!hrs) return;
-    hrs.forEach((v, h) => { total += v; if (v > max) { max = v; peak = { d, h, v }; } });
+    if (hrs) hrs.forEach((v, h) => { grid[d.getDay()][h] += v; });
   });
+  let total = 0, max = 0, peak = null;
+  grid.forEach((row, w) => row.forEach((v, h) => { total += v; if (v > max) { max = v; peak = { w, h, v }; } }));
   const ths = thresholds(max || 1);
+  const names = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 
-  let s = `<svg class="dial" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Heptagon radar of Claude Code tokens for every hour of the last 365 days">`;
-  s += '<defs><radialGradient id="dglow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#2bd4c4" stop-opacity=".16"/><stop offset="70%" stop-color="#2bd4c4" stop-opacity=".05"/><stop offset="100%" stop-color="#2bd4c4" stop-opacity="0"/></radialGradient>';
-  s += '<filter id="bloom" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="7"/></filter></defs>';
-  s += `<circle cx="${CX}" cy="${CY}" r="470" fill="url(#dglow)"/>`;
+  let s = `<svg class="dial" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Skeypr week wheel of Claude Code tokens by weekday and hour over the last 365 days">`;
+  s += '<defs><radialGradient id="hubf" cx="50%" cy="42%" r="65%"><stop offset="0%" stop-color="#C8C8C8" stop-opacity=".95"/><stop offset="100%" stop-color="#5A5A5A" stop-opacity=".9"/></radialGradient>';
+  s += '<filter id="bloom" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="9"/></filter></defs>';
 
-  // The scope: one faint plate under everything, so quiet hours still read as time.
-  const plate = [];
-  for (let i = 0; i < 7; i++) plate.push(pt(vx(i, RMAX + 2)));
-  s += `<polygon points="${plate.join(' ')}" class="plate"/>`;
+  // The grey stepped rings the wheel starts as, before it colours in.
+  for (let i = 0; i < 8; i++) {
+    const r = R * (1 - i * ((1 - INNER) / 7));
+    s += `<polygon points="${ring(r)}" fill="${i === 7 ? 'url(#hubf)' : hex('#6E6E6E', '#9C9C9C', i / 7)}" class="ringf"/>`;
+  }
 
-  // One path per band keeps the file small: every lit hour is a 4-point cell.
-  const paths = BANDS.map(() => '');
-  dates.forEach((d, i) => {
-    const hrs = hoursOf(u.days[dayKey(d)]);
-    if (!hrs) return;
-    const k = Math.floor((i + startDow) / 7), w = d.getDay();
+  // One cell per weekday-hour.
+  let cells = '', nums = '';
+  for (let w = 0; w < 7; w++) {
+    const e0 = fp(w, R, 0), e1 = fp(w, R, 1);
+    let rot = (Math.atan2(e1[1] - e0[1], e1[0] - e0[0]) * 180) / Math.PI;
+    if (rot > 90 || rot < -90) rot += 180;
     for (let h = 0; h < 24; h++) {
-      if (!(hrs[h] > 0)) continue;
-      const a = h / 24, b = (h + 1) / 24;
-      paths[bandOf(hrs[h], ths)] += `M${pt(at(k, w, a, 0))}L${pt(at(k, w, b, 0))}L${pt(at(k, w, b, th))}L${pt(at(k, w, a, th))}Z`;
+      const v = grid[w][h];
+      if (!(v > 0)) continue;
+      const am = h < 12;
+      const [t0, t1] = am ? [0, 0.5] : [0.5, 1];
+      const r1 = radius(am ? h / 12 : (23 - h) / 12), r2 = radius(am ? (h + 1) / 12 : (24 - h) / 12);
+      const band = bandOf(v, ths);
+      cells += `<polygon points="${[fp(w, r1, t0), fp(w, r2, t0), fp(w, r2, t1), fp(w, r1, t1)].map(pt).join(' ')}" fill="${BANDS[band]}"/>`;
+      const c = fp(w, (r1 + r2) / 2, (t0 + t1) / 2);
+      nums += `<text x="${f1(c[0])}" y="${f1(c[1])}" transform="rotate(${f1(rot)} ${f1(c[0])} ${f1(c[1])})">${fmt(v)}</text>`;
     }
-  });
-  s += '<g id="echo">';
-  paths.forEach((dp, b) => { if (dp) s += `<path d="${dp}" fill="${BANDS[b]}"/>`; });
-  s += '</g><use href="#echo" filter="url(#bloom)" opacity=".55"/>';
+  }
+  s += `<g id="echo" class="cells">${cells}</g><use href="#echo" filter="url(#bloom)" opacity=".35"/>`;
 
-  // Range rings every quarter, labelled with the month they fall in.
-  for (const frac of [0.25, 0.5, 0.75]) {
-    const k = Math.round(maxK * frac);
-    const ring = [];
-    for (let i = 0; i <= 7; i++) ring.push(pt(vx(i, R0 + (k + i / 7) * pitch)));
-    s += `<polyline points="${ring.join(' ')}" class="rr"/>`;
-    const when = dates[Math.min(DAYS - 1, Math.max(0, k * 7 - startDow))];
-    const p = vx(0, R0 + k * pitch);
-    s += `<text x="${f1(p[0] + 8)}" y="${f1(p[1] + 12)}" class="rl">${MONTHS[when.getMonth()]}</text>`;
-  }
-  // Midnight spokes.
+  // Hour rows, then the app's day grid: centre to each corner, and each day's bisector.
+  for (let k = 1; k < 12; k++) s += `<polygon points="${ring(radius(k / 12))}" class="row"/>`;
   for (let i = 0; i < 7; i++) {
-    const p = vx(i, R0 - 2), q = vx(i, RMAX + 4);
-    s += `<line x1="${f1(p[0])}" y1="${f1(p[1])}" x2="${f1(q[0])}" y2="${f1(q[1])}" class="spoke"/>`;
+    const a = fp(i, radius(0), 0), b = fp(i, R, 0), m0 = fp(i, radius(0), 0.5), m1 = fp(i, R, 0.5);
+    s += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="day"/>`;
+    s += `<line x1="${f1(m0[0])}" y1="${f1(m0[1])}" x2="${f1(m1[0])}" y2="${f1(m1[1])}" class="half"/>`;
   }
-  // The sweep: where "now" is on the scope.
-  const now = new Date();
-  const nowT = (now.getHours() + now.getMinutes() / 60) / 24;
-  const wNow = dates[DAYS - 1].getDay();
-  const tip = lerp(vx(wNow, RMAX + 6), vx(wNow + 1, RMAX + 6), nowT);
-  const trail = [`${CX},${CY}`];
-  for (let j = 0; j <= 12; j++) {
-    let t = nowT - (j / 12) * 0.9, w = wNow;
-    if (t < 0) { t += 1; w -= 1; }
-    trail.push(pt(lerp(vx(w, RMAX + 6), vx(w + 1, RMAX + 6), t)));
-  }
-  s += `<polygon points="${trail.join(' ')}" class="trail"/>`;
-  s += `<line x1="${CX}" y1="${CY}" x2="${f1(tip[0])}" y2="${f1(tip[1])}" class="sweep"/><circle cx="${f1(tip[0])}" cy="${f1(tip[1])}" r="6" class="blip"/>`;
+  s += `<g class="nums">${nums}</g>`;
 
   // Hub: the year's total.
-  const hub = [];
-  for (let i = 0; i < 7; i++) hub.push(pt(vx(i, R0 - 8)));
-  s += `<polygon points="${hub.join(' ')}" class="hub"/>`;
-  s += `<text x="${CX}" y="${CY - 5}" class="tot">${fmt(total)}</text><text x="${CX}" y="${CY + 29}" class="totl">TOKENS</text>`;
+  s += `<text x="${CX}" y="${CY - 6}" class="tot">${fmt(total)}</text><text x="${CX}" y="${CY + 28}" class="totl">TOKENS</text>`;
 
-  // Along each side: hour ticks, then the weekday, both running with the edge.
-  const names = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
-  for (let f = 0; f < 7; f++) {
-    const a = vx(f, RMAX + 4), b = vx(f + 1, RMAX + 4);
-    const nrm = ROT + (f + 0.5) * STEP;
-    const nx = Math.cos(nrm), ny = Math.sin(nrm);
-    let rot = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
+  // Day labels outside each face, as the app does ("Mon 3"): here, day and its total.
+  for (let w = 0; w < 7; w++) {
+    const fa = ROT + (w + 0.5) * STEP, ap = R * Math.cos(STEP / 2);
+    const lx = CX + (ap + 44) * Math.cos(fa), ly = CY + (ap + 44) * Math.sin(fa);
+    const dayTotal = grid[w].reduce((p, q) => p + q, 0);
+    s += `<text x="${f1(lx)}" y="${f1(ly - 11)}" class="${w === today ? 'wd now' : 'wd'}">${names[w]}</text>`;
+    s += `<text x="${f1(lx)}" y="${f1(ly + 13)}" class="wt">${fmt(dayTotal)}</text>`;
+    // AM / PM tags just outside each half.
+    const e0 = fp(w, R, 0), e1 = fp(w, R, 1);
+    let rot = (Math.atan2(e1[1] - e0[1], e1[0] - e0[0]) * 180) / Math.PI;
     if (rot > 90 || rot < -90) rot += 180;
-    const lab = (t, off, cls, txt) => {
-      const p = lerp(a, b, t), x = p[0] + nx * off, y = p[1] + ny * off;
-      return `<text x="${f1(x)}" y="${f1(y)}" transform="rotate(${f1(rot)} ${f1(x)} ${f1(y)})" class="${cls}">${txt}</text>`;
-    };
-    for (const [t, txt] of [[0.25, '6a'], [0.5, '12p'], [0.75, '6p']]) {
-      const p = lerp(a, b, t);
-      s += `<line x1="${f1(p[0])}" y1="${f1(p[1])}" x2="${f1(p[0] + nx * 7)}" y2="${f1(p[1] + ny * 7)}" class="tick"/>`;
-      s += lab(t, 19, 'hl', txt);
+    for (const [t, txt] of [[0.2, 'AM'], [0.8, 'PM']]) {
+      const p = fp(w, R, t), x = p[0] + 15 * Math.cos(fa), y = p[1] + 15 * Math.sin(fa);
+      s += `<text x="${f1(x)}" y="${f1(y)}" transform="rotate(${f1(rot)} ${f1(x)} ${f1(y)})" class="hl">${txt}</text>`;
     }
-    s += lab(0.5, 46, f === wNow ? 'wd now' : 'wd', names[f]);
   }
 
   // Corners: what it is, and how to read it.
-  s += '<text x="64" y="40" class="cn">TOKEN RADAR</text><text x="64" y="70" class="cs">every hour, last 365 days</text>';
+  s += '<text x="64" y="40" class="cn">TOKEN WEEK</text><text x="64" y="70" class="cs">last 365 days, by hour</text>';
   if (u.sample) {
     s += '<text x="1016" y="40" class="cn r acc">SAMPLE DATA</text><text x="1016" y="70" class="cs r">placeholder tokens</text>';
   } else if (peak) {
-    s += `<text x="1016" y="40" class="cn r acc">PEAK HOUR</text><text x="1016" y="70" class="cs r">${MONTHS[peak.d.getMonth()]} ${peak.d.getDate()}, ${hourLabel(peak.h)}m &#183; ${fmt(peak.v)}</text>`;
+    s += `<text x="1016" y="40" class="cn r acc">PEAK HOUR</text><text x="1016" y="70" class="cs r">${names[peak.w]} ${hourLabel(peak.h)}m &#183; ${fmt(peak.v)}</text>`;
   }
-  s += '<text x="64" y="912" class="cs">around = time of week</text><text x="64" y="940" class="cs">corners = midnight</text>';
-  s += '<text x="1016" y="912" class="cs r">outward = weeks</text><text x="1016" y="940" class="cs r">rim = this week</text>';
+  s += '<text x="64" y="912" class="cs">centre = midnight</text><text x="64" y="940" class="cs">edge = noon</text>';
+  s += '<text x="1016" y="912" class="cs r">each side = a day</text><text x="1016" y="940" class="cs r">today at the bottom</text>';
   s += '</svg>';
 
-  // The key: what each colour means in tokens per hour.
+  // The key: what each colour means in tokens for that hour of the week.
   let key = '<div class="kl">Tokens per hour</div><div class="kb">';
   BANDS.forEach((c, b) => {
     const lo = b === 0 ? '1' : fmt(ths[b]);
@@ -377,28 +367,25 @@ function bodyHtml(html, u) {
 }
 
 const CSS = `
-  /* ---- TOKEN RADAR (heptagon-year/combine.mjs) -----------------------------
-     The radar is the hero. Lines, files, commits and hours move to the strip
+  /* ---- TOKEN WEEK (heptagon-year/combine.mjs) ------------------------------
+     The Skeypr week wheel is the hero. Lines, files, commits and hours move to the strip
      under it, docs vs code becomes a slim bar. The radar bands are the one
      place this card leaves the single-accent rule, on purpose. */
-  .stage{background:radial-gradient(120% 60% at 50% 32%,#132a5e 0%,var(--navy1) 55%,var(--navy2) 100%)}
   .dialwrap{margin:0 -64px;height:960px}
   .dial{display:block}
   .dial text{font-family:inherit;text-anchor:middle;dominant-baseline:central;fill:var(--paper)}
-  .dial .plate{fill:rgba(244,243,238,.045);stroke:rgba(244,243,238,.28);stroke-width:1.5;stroke-linejoin:round}
-  .dial .rr{fill:none;stroke:rgba(244,243,238,.30);stroke-width:1;stroke-dasharray:3 5}
-  .dial .rl{font-size:15px;font-weight:600;fill:var(--p2);text-anchor:start;paint-order:stroke;stroke:#0b1c3f;stroke-width:4px}
-  .dial .spoke{stroke:rgba(244,243,238,.34);stroke-width:1.2}
-  .dial .trail{fill:rgba(244,243,238,.07)}
-  .dial .sweep{stroke:var(--paper);stroke-width:2;stroke-linecap:round;opacity:.9}
-  .dial .blip{fill:var(--paper)}
-  .dial .hub{fill:#0a1a3c;stroke:rgba(244,243,238,.4);stroke-width:1.5}
-  .dial .tot{font-size:50px;font-weight:700;letter-spacing:-.02em}
-  .dial .totl{font-size:17px;font-weight:600;letter-spacing:.34em;fill:var(--orange2)}
-  .dial .tick{stroke:rgba(244,243,238,.45);stroke-width:1.5}
-  .dial .hl{font-size:15px;fill:var(--p3);font-weight:600}
-  .dial .wd{font-size:21px;font-weight:700;letter-spacing:.2em;fill:var(--p2)}
+  .dial .ringf{stroke:rgba(0,0,0,.55);stroke-width:1.5;stroke-linejoin:round}
+  .dial .cells polygon{opacity:.94}
+  .dial .row{fill:none;stroke:rgba(0,0,0,.28);stroke-width:1}
+  .dial .day{stroke:rgba(255,255,255,.9);stroke-width:1.6}
+  .dial .half{stroke:rgba(255,255,255,.55);stroke-width:1}
+  .dial .nums text{font-size:14px;font-weight:700;fill:#0a0a0a}
+  .dial .tot{font-size:46px;font-weight:700;letter-spacing:-.02em;fill:#0a0a0a}
+  .dial .totl{font-size:16px;font-weight:700;letter-spacing:.3em;fill:#0a0a0a}
+  .dial .hl{font-size:14px;fill:var(--p3);font-weight:600;letter-spacing:.1em}
+  .dial .wd{font-size:22px;font-weight:700;letter-spacing:.18em;fill:var(--paper)}
   .dial .wd.now{fill:var(--orange2)}
+  .dial .wt{font-size:19px;font-weight:600;fill:var(--p2)}
   .dial .cn{font-size:22px;font-weight:600;letter-spacing:.3em;fill:var(--p3);text-anchor:start}
   .dial .cs{font-size:20px;fill:var(--p3);text-anchor:start}
   .dial .r{text-anchor:end}

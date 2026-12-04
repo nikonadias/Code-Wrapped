@@ -144,20 +144,21 @@ npx ccusage@latest claude daily --json > claude-usage.json
 
 Open the page, expand "Load your own usage export", and choose that file or paste its contents. The data stays in that browser. To publish a card with your numbers in it, set `BAKED` at the top of the script to the parsed rows.
 
-### Combined card: Wrapped plus the token radar
+### Combined card: Wrapped plus the token week
 
-`heptagon-year/combine.mjs` takes a 9:16 story card the skill made and rebuilds it around one drawing that replaces the Code clock bar graph: the heptagon calendar, hour by hour, read like a weather radar.
+`heptagon-year/combine.mjs` takes a 9:16 story card the skill made and rebuilds it around one drawing that replaces the Code clock bar graph: the Skeypr week wheel, laid out the way the app lays it out, holding the last 365 days of Claude Code tokens.
 
-![Code Wrapped with the token radar](example/preview-tokens.png)
+![Code Wrapped with the token week](example/preview-tokens.png)
 
 <sub>Above: `example/index-tokens.html`. The git stats are real. The token numbers are sample data, and the card says so.</sub>
 
-How to read it:
+How to read it (same rules as the Skeypr week view):
 
-- **Around the heptagon is the time of week.** Each side is a weekday, each corner is midnight, and a day is 24 slices along its side.
-- **Outward is weeks.** The centre is a year ago, the rim is this week. Dashed rings mark the quarters.
-- **Colour is tokens used in that hour**, in six stepped bands. The key under the radar gives the token amount where each band starts.
-- The white line is now.
+- **Each side is a day.** Today's face sits at the bottom. The label outside is the day and its token total.
+- **Each face splits in two.** The first half is AM, the second half is PM.
+- **The hub is midnight, the outer edge is noon.** AM hours climb outward, PM hours come back in.
+- **Each cell is one hour of one weekday**, summed over the last 365 days, with the token amount written in it.
+- **Colour is the amount**, in six stepped bands like a weather radar. The key under the wheel gives where each band starts.
 
 Run it on the machine where you use Claude Code. Node only, no install:
 
@@ -172,7 +173,7 @@ It reads `~/.claude/projects/**/*.jsonl` (token counts and timestamps only, neve
 - `--no-cache-reads` leaves cache-read tokens out of every count.
 - `--logs <dir>` points at a different Claude config dir.
 
-Story format only. The 4:5 feed card has no room for it and the script refuses it. Lines, files, commits and hours move to a strip under the radar and docs vs code becomes a slim bar; content overflow on the 1080x1920 stage is 0. The radar bands are the one place a card leaves the single-accent rule, on purpose.
+Story format only. The 4:5 feed card has no room for it and the script refuses it. Lines, files, commits and hours move to a strip under the wheel and docs vs code becomes a slim bar; content overflow on the 1080x1920 stage is 0. The radar bands are the one place a card leaves the single-accent rule, on purpose.
 
 Two things to know:
 
