@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#081530">
+<title>Code Wrapped: NIKO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+  /* Code Wrapped story. Every slide is a fixed 1080x1920 design, scaled to the
+     screen. One fact per slide. Without scripts the slides simply stack and
+     every number is already in the markup; with scripts it becomes a
+     tap-through story with animated reveals. */
+  :root{
+    --navy:#0b1c3f; --navy0:#16306a; --navy2:#081530;
+    --paper:#f4f3ee; --orange:#FF5B1F; --orange2:#FF7841; --black:#0a0a0a;
+    --display:"Bricolage Grotesque","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    --body:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    --s:1;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--black)}
+  body{font-family:var(--body);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+
+  .slide{position:relative;width:1080px;height:1920px;overflow:hidden;padding:250px 96px 150px;display:flex;flex-direction:column;color:var(--fg)}
+  .bg-navy{background:radial-gradient(110% 70% at 85% 0%,var(--navy0) 0%,var(--navy) 55%,var(--navy2) 100%);--fg:var(--paper);--fg2:rgba(244,243,238,.66);--ac:var(--orange2);--mute:rgba(244,243,238,.18)}
+  .bg-orange{background:radial-gradient(120% 80% at 10% 0%,#ff7a45 0%,var(--orange) 60%,#f04d12 100%);--fg:var(--black);--fg2:rgba(10,10,10,.68);--ac:var(--navy);--mute:rgba(10,10,10,.16)}
+  .bg-paper{background:var(--paper);--fg:var(--navy);--fg2:rgba(11,28,63,.62);--ac:var(--orange);--mute:rgba(11,28,63,.12)}
+  .bg-black{background:radial-gradient(100% 60% at 50% 40%,#17171a 0%,var(--black) 70%);--fg:var(--paper);--fg2:rgba(244,243,238,.62);--ac:var(--orange2);--mute:rgba(244,243,238,.14)}
+
+  .brand{position:absolute;top:112px;left:96px;right:96px;display:flex;justify-content:space-between;gap:24px;font:700 25px/1 var(--body);letter-spacing:.3em;text-transform:uppercase;color:var(--fg2);white-space:nowrap}
+  .lead{font:700 78px/1.05 var(--display);letter-spacing:-.02em;text-wrap:balance;max-width:888px}
+  .hero{font:800 300px/.86 var(--display);letter-spacing:-.045em;color:var(--ac);margin-top:34px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .hero small{font-size:.46em;letter-spacing:-.02em;margin-left:.04em}
+  .hero.word{white-space:normal;line-height:.9;letter-spacing:-.035em;text-wrap:balance}
+  .sub{font:500 46px/1.32 var(--body);color:var(--fg2);margin-top:44px;max-width:888px;text-wrap:pretty}
+  .sub b{color:var(--fg);font-weight:700}
+  .art{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+  .g .art{margin:10px 0}
+  .art > svg{flex:none;max-width:100%;max-height:100%}
+  .g .hero{margin-top:0}
+  .sample{position:absolute;left:96px;bottom:72px;font:700 22px/1 var(--body);letter-spacing:.24em;text-transform:uppercase;padding:12px 20px;border:2px solid var(--fg2);border-radius:999px;color:var(--fg2)}
+  .hint{position:absolute;left:96px;bottom:150px;font:700 30px/1 var(--body);letter-spacing:.3em;text-transform:uppercase;color:var(--fg2);display:none}
+  .solo{justify-content:center;padding-bottom:300px}
+  .slide{isolation:isolate}
+  .solo::after{z-index:-1}
+  .js .hint{display:block}
+
+  /* Intro: a big faint heptagon, the Skeypr mark, turning behind the title. */
+  .solo::after{content:"";position:absolute;width:1500px;height:1500px;right:-620px;bottom:-560px;opacity:.12;
+    background:conic-gradient(from 0deg,var(--orange2),transparent 30%,var(--orange2) 60%,transparent 85%);
+    clip-path:polygon(50% 0%,89.1% 18.8%,98.7% 61.1%,71.7% 95%,28.3% 95%,1.3% 61.1%,10.9% 18.8%)}
+  .bg-paper.solo::after{opacity:.16}
+  .bg-orange.solo::after{background:conic-gradient(from 0deg,var(--navy),transparent 30%,var(--navy) 60%,transparent 85%);opacity:.14}
+  .intro .hero.word{color:var(--fg)}
+  .js .slide.on.solo::after{animation:drift 30s linear infinite}
+  @keyframes drift{to{transform:rotate(360deg)}}
+
+  /* Clock: 24 bars, a hand that sweeps to the favourite hour. */
+  .clk .bar{stroke:var(--mute);stroke-width:24;stroke-linecap:round}
+  .clk .bar.pk{stroke:var(--ac)}
+  .clk .lab text{font:700 30px var(--body);fill:var(--fg2);text-anchor:middle;dominant-baseline:central}
+  .clk .hand line{stroke:var(--fg);stroke-width:10;stroke-linecap:round}
+  .clk .hand circle{fill:var(--fg)}
+  .clk .hand{transform-box:view-box;transform-origin:400px 400px;transform:rotate(var(--a))}
+
+  /* Week wheel: the Skeypr heptagon, favourite day's face at the bottom. */
+  .wheel .ring{stroke:rgba(0,0,0,.55);stroke-width:1.5;stroke-linejoin:round}
+  .wheel .face{fill:var(--orange);opacity:.88}
+  .wheel .sp{stroke:rgba(255,255,255,.85);stroke-width:1.5}
+  .wheel .half{stroke:rgba(255,255,255,.45);stroke-width:1}
+  .wheel .dl{font:700 30px var(--body);letter-spacing:.14em;fill:var(--fg2);text-anchor:middle;dominant-baseline:central}
+  .wheel .dl.on{fill:var(--ac)}
+  .wheel .spin{transform-box:view-box;transform-origin:410px 410px}
+
+  /* Streak dots. */
+  .dots{display:flex;flex-wrap:wrap;gap:16px;width:888px;align-content:center}
+  .dots i{width:64px;height:64px;border-radius:50%;background:var(--ac)}
+
+  /* Bars for languages and tools. */
+  .rows{width:888px;display:flex;flex-direction:column;gap:40px}
+  .rl{display:flex;justify-content:space-between;align-items:baseline;font:700 46px/1 var(--body);color:var(--fg)}
+  .rl b{color:var(--fg2);font-weight:700;font-variant-numeric:tabular-nums}
+  .track{margin-top:16px;height:30px;border-radius:15px;background:var(--mute);overflow:hidden}
+  .fill{height:100%;width:var(--w);border-radius:15px;background:var(--fg2);transform-origin:left}
+  .fill.top{background:var(--ac)}
+
+  /* Daily skyline, biggest day lit. */
+  .sky rect{fill:var(--mute)}
+  .sky rect.pk{fill:var(--ac)}
+  .bg-orange .sky rect{fill:rgba(10,10,10,.22)}
+  .bg-orange .sky rect.pk{fill:var(--navy)}
+
+  /* Era: the old number gets struck through, the real one lands. */
+  .strike{position:relative;display:inline-block;align-self:flex-start;color:var(--fg2);font-size:230px;margin-bottom:90px}
+  .strike::after{content:"";position:absolute;left:-2%;right:-2%;top:48%;height:22px;border-radius:11px;background:var(--orange2);transform-origin:left}
+  .now{color:var(--ac);font-size:230px}
+  .bg-navy .now{color:var(--orange2)}
+
+  /* Outro. */
+  .grid{margin-top:80px;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  .tile{background:rgba(10,10,10,.12);border-radius:32px;padding:40px 36px;min-width:0}
+  .tile.wide{grid-column:1 / -1}
+  .tile .v{font:800 120px/1 var(--display);letter-spacing:-.04em;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tile .k{margin-top:14px;font:700 30px/1.2 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--fg2)}
+  .again{display:none;align-self:center;font:700 40px/1 var(--body);color:var(--paper);background:var(--black);border:0;border-radius:999px;padding:30px 60px;cursor:pointer}
+  .js .again{display:block}
+  .again:focus-visible{outline:6px solid var(--navy);outline-offset:6px}
+
+  /* ---- story mode (scripts on) -------------------------------------------- */
+  .js,.js body{height:100%;overflow:hidden}
+  .js .vp{position:fixed;inset:0;background:var(--edge,var(--black));transition:background .35s;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .js .stage{position:absolute;left:50%;top:50%;width:1080px;height:1920px;transform:translate(-50%,-50%) scale(var(--s));overflow:hidden;border-radius:calc(28px / var(--s))}
+  .js .slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+  .js .slide.on{opacity:1;visibility:visible;transition:opacity .3s}
+  .prog{display:none}
+  .js .prog{display:flex;position:absolute;top:52px;left:48px;right:48px;gap:10px;z-index:5;pointer-events:none}
+  .prog i{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.32);overflow:hidden;mix-blend-mode:difference}
+  .prog b{display:block;height:100%;width:0;background:#fff}
+  .prog i.done b{width:100%}
+  .prog i.now b{animation:fill var(--dur,6000ms) linear forwards}
+  .paused .prog i.now b{animation-play-state:paused}
+  @keyframes fill{to{width:100%}}
+
+  /* Reveals: everything is visible at rest; scripts hide it until its slide plays. */
+  .js .slide .rv{opacity:0}
+  .js .slide.on .rv{animation:rise .8s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--d,0) * 1ms)}
+  @keyframes rise{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
+  .js .slide.on .clk .bar{stroke-dasharray:1;animation:draw .7s ease-out both;animation-delay:calc(var(--i) * 30ms)}
+  .js .slide.on .clk .bar.pk{animation:draw .7s ease-out both,glow 1.4s ease-in-out 2.1s infinite alternate;animation-delay:calc(var(--i) * 30ms),2.1s}
+  @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+  @keyframes glow{from{stroke-width:24}to{stroke-width:34}}
+  .js .slide.on .clk .hand{animation:sweep 2s cubic-bezier(.35,.1,.15,1) both .2s}
+  @keyframes sweep{from{transform:rotate(calc(var(--a) - 540deg))}to{transform:rotate(var(--a))}}
+  .js .slide.on .wheel .spin{animation:turn 2s cubic-bezier(.35,.1,.15,1) both .2s}
+  @keyframes turn{from{transform:rotate(-411deg)}to{transform:none}}
+  .js .slide .wheel .face{opacity:0}
+  .js .slide.on .wheel .face{animation:lit .5s ease-out 2.1s forwards}
+  @keyframes lit{to{opacity:.88}}
+  .js .slide.on .dots i{animation:pop .35s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(900ms + var(--i) * 40ms)}
+  @keyframes pop{from{transform:scale(0)}to{transform:none}}
+  .js .slide.on .fill{animation:grow 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(900ms + var(--i) * 160ms)}
+  @keyframes grow{from{transform:scaleX(0)}to{transform:none}}
+  .js .slide.on .sky rect{transform-box:fill-box;transform-origin:bottom;animation:up .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(900ms + var(--i) * 9ms)}
+  @keyframes up{from{transform:scaleY(0)}to{transform:none}}
+  .js .slide.on .strike::after{animation:cross .5s cubic-bezier(.6,0,.2,1) 1.3s both}
+  .js .slide .strike::after{transform:scaleX(0)}
+  @keyframes cross{to{transform:none}}
+
+  @media (prefers-reduced-motion: reduce){
+    .js .slide .rv,.js .slide .wheel .face{opacity:1}
+    .js .slide.on *,.js .slide.on *::after{animation:none !important}
+    .js .slide .strike::after{transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="vp" id="vp">
+  <div class="stage" id="stage">
+    <div class="prog" id="prog" aria-hidden="true"></div>
+<section class="slide bg-navy intro solo" data-dur="6000" aria-label="Slide 1 of 13">
+  <div class="brand"><span>Code Wrapped</span><span>Last 365 days</span></div>
+  <div class="lead rv" style="--d:100">NIKO, here is your year in code</div>
+    <div class="hero word rv" style="--d:350;font-size:186px">Code Wrapped</div>
+    <div class="sub rv" style="--d:900">Dec 5 to Dec 4, 2026<br>9 repos &#183; 3 AI tools</div>
+    <div class="hint rv" style="--d:1500">Tap to start</div>
+  <div class="sample">Sample data</div>
+</section>
+<section class="slide bg-orange solo" data-dur="6000" aria-label="Slide 2 of 13">
+  <div class="brand"><span>Code Wrapped</span><span>Last 365 days</span></div>
+  <div class="lead rv">You wrote</div>
+    <div class="hero rv count" data-n="426" data-dec="0" style="--d:250">426<small>K</small></div>
+    <div class="sub rv" style="--d:1200">lines of code. That is <b>1,369</b> lines on every day you showed up.</div>
+  <div class="sample">Sample data</div>
+</section>
+<section class="slide bg-paper solo" data-dur="6000" aria-label="Slide 3 of 13">
+  <div class="brand"><span>Code Wrapped</span><span>Last 365 days</span></div>
+  <div class="lead rv">You shipped</div>
+    <div class="hero rv count" data-n="1194" data-dec="0" data-sep="1" style="--d:250">1,194</div>
+    <div class="sub rv" style="--d:1200">commits across <b>3,733</b> files, in about <b>247</b> focused hours.</div>
+  <div class="sample">Sample data</div>
+</section>
+<section class="slide bg-navy g" data-dur="8000" aria-label="Slide 4 of 13">
+  <div class="brand"><span>Code Wrapped</span><span>Last 365 days</span></div>
+  <div class="lead rv">Your favorite time to code is</div>
+    <div class="art"><svg class="clk" viewBox="0 0 800 800" width="760" height="760" aria-hidden="true"><line class="bar" style="--i:0" pathLength="1" x1="419.6" y1="251.3" x2="433.6" y2="145.0"/><line class="bar" style="--i:1" pathLength="1" x1="457.4" y1="261.4" x2="495.4" y2="169.8"/><line class="bar" style="--i:2" pathLength="1" x1="491.3" y1="281.0" x2="519.4" y2="244.4"/><line class="bar" style="--i:3" pathLength="1" x1="519.0" y1="308.7" x2="558.1" y2="278.7"/><line class="bar" style="--i:4" pathLength="1" x1="538.6" y1="342.6" x2="569.3" y2="329.9"/><line class="bar" style="--i:5" pathLength="1" x1="548.7" y1="380.4" x2="580.1" y2="376.3"/><line class="bar" style="--i:6" pathLength="1" x1="548.7" y1="419.6" x2="586.4" y2="424.5"/><line class="bar" style="--i:7" pathLength="1" x1="538.6" y1="457.4" x2="576.7" y2="473.2"/><line class="bar" style="--i:8" pathLength="1" x1="519.0" y1="491.3" x2="573.4" y2="533.1"/><line class="bar" style="--i:9" pathLength="1" x1="491.3" y1="519.0" x2="536.0" y2="577.3"/><line class="bar" style="--i:10" pathLength="1" x1="457.4" y1="538.6" x2="494.1" y2="627.2"/><line class="bar" style="--i:11" pathLength="1" x1="419.6" y1="548.7" x2="430.4" y2="631.1"/><line class="bar" style="--i:12" pathLength="1" x1="380.4" y1="548.7" x2="363.7" y2="675.8"/><line class="bar" style="--i:13" pathLength="1" x1="342.6" y1="538.6" x2="291.1" y2="662.9"/><line class="bar" style="--i:14" pathLength="1" x1="308.7" y1="519.0" x2="239.5" y2="609.2"/><line class="bar" style="--i:15" pathLength="1" x1="281.0" y1="491.3" x2="195.9" y2="556.6"/><line class="bar" style="--i:16" pathLength="1" x1="261.4" y1="457.4" x2="147.5" y2="504.6"/><line class="bar" style="--i:17" pathLength="1" x1="251.3" y1="419.6" x2="125.8" y2="436.1"/><line class="bar" style="--i:18" pathLength="1" x1="251.3" y1="380.4" x2="84.3" y2="358.4"/><line class="bar" style="--i:19" pathLength="1" x1="261.4" y1="342.6" x2="79.1" y2="267.1"/><line class="bar pk" style="--i:20" pathLength="1" x1="281.0" y1="308.7" x2="87.4" y2="160.1"/><line class="bar" style="--i:21" pathLength="1" x1="308.7" y1="281.0" x2="182.7" y2="116.8"/><line class="bar" style="--i:22" pathLength="1" x1="342.6" y1="261.4" x2="273.2" y2="94.0"/><line class="bar" style="--i:23" pathLength="1" x1="380.4" y1="251.3" x2="361.8" y2="109.9"/><g class="lab"><text x="400.0" y="298.0">12a</text><text x="502.0" y="400.0">6a</text><text x="400.0" y="502.0">12p</text><text x="298.0" y="400.0">6p</text></g>
+    <g class="hand" style="--a:307.5deg"><line x1="400" y1="400" x2="400" y2="214"/><circle cx="400" cy="400" r="14"/></g></svg></div>
+    <div class="hero rv" style="--d:2100">8pm</div>
+    <div class="sub rv" style="--d:2400"><b>133</b> commits landed in that hour.</div>
+  <div class="sample">Sample data</div>
+</section>
+<section class="slide bg-orange solo" data-dur="6000" aria-label="Slide 5 of 13">
+  <div class="brand"><span>Code Wrapped</span><span>Last 365 days</span></div>
+  <div class="lead rv">That makes you</div>
+    <div class="hero word rv" style="--d:300;font-size:186px">Sunset Shipper</div>
+    <div class="sub rv" style="--d:1100"><b>41%</b> of your commits land between 5pm and 10pm.</div>
+  <div class="sample">Sample data</div>
+</section>
+<section class="slide bg-black g" data-dur="8000" aria-label="Slide 6 of 13">
+  <div class="brand"><span>Code Wrapped</span><span>Last 365 days</span></div>
+  <div class="lead rv">Your favorite day to build is</div>
+    <div class="art"><svg class="wheel" viewBox="0 0 820 820" width="800" height="800" aria-hidden="true"><defs><radialGradient id="hub" cx="50%" cy="42%" r="65%"><stop offset="0%" stop-color="#C8C8C8"/><stop offset="100%" stop-color="#5A5A5A"/></radialGradient></defs><g class="spin"><polygon points="410.0,80.0 668.0,204.2 731.7,483.4 553.2,707.3 266.8,707.3 88.3,483.4 152.0,204.2" fill="#6e6e6e" class="ring"/><polygon points="410.0,113.0 642.2,224.8 699.6,476.1 538.9,677.6 281.1,677.6 120.4,476.1 177.8,224.8" fill="#757575" class="ring"/><polygon points="410.0,146.0 616.4,245.4 667.4,468.7 524.5,647.9 295.5,647.9 152.6,468.7 203.6,245.4" fill="#7b7b7b" class="ring"/><polygon points="410.0,179.0 590.6,266.0 635.2,461.4 510.2,618.1 309.8,618.1 184.8,461.4 229.4,266.0" fill="#828282" class="ring"/><polygon points="410.0,212.0 564.8,286.5 603.0,454.1 495.9,588.4 324.1,588.4 217.0,454.1 255.2,286.5" fill="#888888" class="ring"/><polygon points="410.0,245.0 539.0,307.1 570.9,446.7 481.6,558.7 338.4,558.7 249.1,446.7 281.0,307.1" fill="#8f8f8f" class="ring"/><polygon points="410.0,278.0 513.2,327.7 538.7,439.4 467.3,528.9 352.7,528.9 281.3,439.4 306.8,327.7" fill="#959595" class="ring"/><polygon points="410.0,311.0 487.4,348.3 506.5,432.0 453.0,499.2 367.0,499.2 313.5,432.0 332.6,348.3" fill="url(#hub)" class="ring"/><polygon class="face" points="410.0,410.0 553.2,707.3 266.8,707.3"/><line class="sp" x1="410" y1="410" x2="410.0" y2="80.0"/><line class="half" x1="410" y1="410" x2="539.0" y2="142.1"/><line class="sp" x1="410" y1="410" x2="668.0" y2="204.2"/><line class="half" x1="410" y1="410" x2="699.9" y2="343.8"/><line class="sp" x1="410" y1="410" x2="731.7" y2="483.4"/><line class="half" x1="410" y1="410" x2="642.5" y2="595.4"/><line class="sp" x1="410" y1="410" x2="553.2" y2="707.3"/><line class="half" x1="410" y1="410" x2="410.0" y2="707.3"/><line class="sp" x1="410" y1="410" x2="266.8" y2="707.3"/><line class="half" x1="410" y1="410" x2="177.5" y2="595.4"/><line class="sp" x1="410" y1="410" x2="88.3" y2="483.4"/><line class="half" x1="410" y1="410" x2="120.1" y2="343.8"/><line class="sp" x1="410" y1="410" x2="152.0" y2="204.2"/><line class="half" x1="410" y1="410" x2="281.0" y2="142.1"/><text class="dl" x="556.4" y="106.1">SUN</text><text class="dl" x="738.9" y="334.9">MON</text><text class="dl" x="673.7" y="620.3">TUE</text><text class="dl on" x="410.0" y="747.3">WED</text><text class="dl" x="146.3" y="620.3">THU</text><text class="dl" x="81.1" y="334.9">FRI</text><text class="dl" x="263.6" y="106.1">SAT</text></g></svg></div>
+    <div class="hero word rv" style="--d:2200;font-size:145px">Wednesday</div>
+    <div class="sub rv" style="--d:2500"><b>219</b> commits on Wednesdays.</div>
+  <div class="sample">Sample data</div>
+</section>
+<section class="slide bg-paper " data-dur="7000" aria-label="Slide 7 of 13">
+  <div class="brand"><span>Code Wrapped</span><span>Last 365 days</span></div>
+  <div class="lead rv">Your longest streak</div>
+      <div class="hero rv count" data-n="45" data-dec="0" style="--d:250">45</div>
+      <div class="sub rv" style="--d:900">days in a row, Jul 12 to Aug 25.</div>
+      <div class="art"><div class="dots" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i><i style="--i:16"></i><i style="--i:17"></i><i style="--i:18"></i><i style="--i:19"></i><i style="--i:20"></i><i style="--i:21"></i><i style="--i:22"></i><i style="--i:23"></i><i style="--i:24"></i><i style="--i:25"></i><i style="--i:26"></i><i style="--i:27"></i><i style="--i:28"></i><i style="--i:29"></i><i style="--i:30"></i><i style="--i:31"></i><i style="--i:32"></i><i style="--i:33"></i><i style="--i:34"></i><i style="--i:35"></i><i style="--i:36"></i><i style="--i:37"></i><i style="--i:38"></i><i style="--i:39"></i><i style="--i:40"></i><i style="--i:41"></i><i style="--i:42"></i><i style="--i:43"></i><i style="--i:44"></i></div></div>
+  <div class="sample">Sample data</div>
+</section>
+<section class="slide bg-navy " data-dur="7000" aria-label="Slide 8 of 13">
+  <div class="brand"><span>Code Wrapped</span><span>Last 365 days</span></div>
+  <div class="lead rv">You wrote mostly</div>
+      <div class="hero word rv" style="--d:250;font-size:130px">TypeScript</div>
+      <div class="art"><div class="rows"><div class="row rv" style="--d:700"><div class="rl"><span>TypeScript</span><b>53%</b></div><div class="track"><div class="fill top" style="--w:100.0%;--i:0"></div></div></div><div class="row rv" style="--d:860"><div class="rl"><span>Swift</span><b>22%</b></div><div class="track"><div class="fill" style="--w:40.8%;--i:1"></div></div></div><div class="row rv" style="--d:1020"><div class="rl"><span>Python</span><b>12%</b></div><div class="track"><div class="fill" style="--w:23.3%;--i:2"></div></div></div><div class="row rv" style="--d:1180"><div class="rl"><span>Markdown</span><b>9%</b></div><div class="track"><div class="fill" style="--w:17.2%;--i:3"></div></div></div></div></div>
+  <div class="sample">Sample data</div>
+</section>
+<section class="slide bg-orange " data-dur="7000" aria-label="Slide 9 of 13">
+  <div class="brand"><span>Code Wrapped</span><span>Last 365 days</span></div>
+  <div class="lead rv">Your biggest day was</div>
+      <div class="hero word rv" style="--d:250;font-size:230px">Aug 16</div>
+      <div class="sub rv" style="--d:900"><b>7,573</b> lines across 5 commits.</div>
+      <div class="art"><svg class="sky" viewBox="0 0 888 420" width="888" height="420" aria-hidden="true"><rect class="" style="--i:0" x="1.0" y="307.7" width="6.3" height="112.3" rx="2"/><rect class="" style="--i:1" x="10.3" y="281.8" width="6.3" height="138.2" rx="2"/><rect class="" style="--i:2" x="19.5" y="273.5" width="6.3" height="146.5" rx="2"/><rect class="" style="--i:3" x="28.8" y="276.0" width="6.3" height="144.0" rx="2"/><rect class="" style="--i:4" x="38.0" y="300.0" width="6.3" height="120.0" rx="2"/><rect class="" style="--i:5" x="47.3" y="244.1" width="6.3" height="175.9" rx="2"/><rect class="" style="--i:6" x="56.5" y="365.7" width="6.3" height="54.3" rx="2"/><rect class="" style="--i:7" x="65.8" y="298.3" width="6.3" height="121.7" rx="2"/><rect class="" style="--i:8" x="75.0" y="352.7" width="6.3" height="67.3" rx="2"/><rect class="" style="--i:9" x="84.3" y="416.0" width="6.3" height="4.0" rx="2"/><rect class="" style="--i:10" x="93.5" y="264.0" width="6.3" height="156.0" rx="2"/><rect class="" style="--i:11" x="102.8" y="229.3" width="6.3" height="190.7" rx="2"/><rect class="" style="--i:12" x="112.0" y="251.8" width="6.3" height="168.2" rx="2"/><rect class="" style="--i:13" x="121.3" y="263.8" width="6.3" height="156.2" rx="2"/><rect class="" style="--i:14" x="130.5" y="280.3" width="6.3" height="139.7" rx="2"/><rect class="" style="--i:15" x="139.8" y="263.0" width="6.3" height="157.0" rx="2"/><rect class="" style="--i:16" x="149.0" y="197.8" width="6.3" height="222.2" rx="2"/><rect class="" style="--i:17" x="158.3" y="237.0" width="6.3" height="183.0" rx="2"/><rect class="" style="--i:18" x="167.5" y="246.9" width="6.3" height="173.1" rx="2"/><rect class="" style="--i:19" x="176.8" y="312.6" width="6.3" height="107.4" rx="2"/><rect class="" style="--i:20" x="186.0" y="291.3" width="6.3" height="128.7" rx="2"/><rect class="" style="--i:21" x="195.3" y="268.6" width="6.3" height="151.4" rx="2"/><rect class="" style="--i:22" x="204.5" y="293.9" width="6.3" height="126.1" rx="2"/><rect class="" style="--i:23" x="213.8" y="235.3" width="6.3" height="184.7" rx="2"/><rect class="" style="--i:24" x="223.0" y="230.8" width="6.3" height="189.2" rx="2"/><rect class="" style="--i:25" x="232.3" y="292.4" width="6.3" height="127.6" rx="2"/><rect class="" style="--i:26" x="241.5" y="219.3" width="6.3" height="200.7" rx="2"/><rect class="" style="--i:27" x="250.8" y="238.5" width="6.3" height="181.5" rx="2"/><rect class="" style="--i:28" x="260.0" y="209.0" width="6.3" height="211.0" rx="2"/><rect class="" style="--i:29" x="269.3" y="283.6" width="6.3" height="136.4" rx="2"/><rect class="" style="--i:30" x="278.5" y="178.1" width="6.3" height="241.9" rx="2"/><rect class="" style="--i:31" x="287.8" y="160.1" width="6.3" height="259.9" rx="2"/><rect class="" style="--i:32" x="297.0" y="254.3" width="6.3" height="165.7" rx="2"/><rect class="" style="--i:33" x="306.3" y="211.4" width="6.3" height="208.6" rx="2"/><rect class="" style="--i:34" x="315.5" y="177.4" width="6.3" height="242.6" rx="2"/><rect class="" style="--i:35" x="324.8" y="229.1" width="6.3" height="190.9" rx="2"/><rect class="" style="--i:36" x="334.0" y="248.9" width="6.3" height="171.1" rx="2"/><rect class="" style="--i:37" x="343.3" y="213.6" width="6.3" height="206.4" rx="2"/><rect class="" style="--i:38" x="352.5" y="169.0" width="6.3" height="251.0" rx="2"/><rect class="" style="--i:39" x="361.8" y="209.4" width="6.3" height="210.6" rx="2"/><rect class="" style="--i:40" x="371.0" y="305.3" width="6.3" height="114.7" rx="2"/><rect class="" style="--i:41" x="380.3" y="266.2" width="6.3" height="153.8" rx="2"/><rect class="" style="--i:42" x="389.5" y="165.4" width="6.3" height="254.6" rx="2"/><rect class="" style="--i:43" x="398.8" y="87.6" width="6.3" height="332.4" rx="2"/><rect class="" style="--i:44" x="408.0" y="284.8" width="6.3" height="135.2" rx="2"/><rect class="" style="--i:45" x="417.3" y="192.0" width="6.3" height="228.0" rx="2"/><rect class="" style="--i:46" x="426.5" y="180.1" width="6.3" height="239.9" rx="2"/><rect class="" style="--i:47" x="435.8" y="218.0" width="6.3" height="202.0" rx="2"/><rect class="" style="--i:48" x="445.0" y="173.8" width="6.3" height="246.2" rx="2"/><rect class="" style="--i:49" x="454.3" y="158.5" width="6.3" height="261.5" rx="2"/><rect class="" style="--i:50" x="463.5" y="178.4" width="6.3" height="241.6" rx="2"/><rect class="" style="--i:51" x="472.8" y="168.4" width="6.3" height="251.6" rx="2"/><rect class="" style="--i:52" x="482.0" y="149.9" width="6.3" height="270.1" rx="2"/><rect class="" style="--i:53" x="491.3" y="165.3" width="6.3" height="254.7" rx="2"/><rect class="" style="--i:54" x="500.5" y="174.3" width="6.3" height="245.7" rx="2"/><rect class="" style="--i:55" x="509.8" y="316.2" width="6.3" height="103.8" rx="2"/><rect class="" style="--i:56" x="519.0" y="160.0" width="6.3" height="260.0" rx="2"/><rect class="" style="--i:57" x="528.3" y="216.7" width="6.3" height="203.3" rx="2"/><rect class="" style="--i:58" x="537.5" y="33.0" width="6.3" height="387.0" rx="2"/><rect class="" style="--i:59" x="546.8" y="137.4" width="6.3" height="282.6" rx="2"/><rect class="" style="--i:60" x="556.0" y="160.9" width="6.3" height="259.1" rx="2"/><rect class="" style="--i:61" x="565.3" y="145.8" width="6.3" height="274.2" rx="2"/><rect class="" style="--i:62" x="574.5" y="84.1" width="6.3" height="335.9" rx="2"/><rect class="" style="--i:63" x="583.8" y="57.5" width="6.3" height="362.5" rx="2"/><rect class="" style="--i:64" x="593.0" y="126.9" width="6.3" height="293.1" rx="2"/><rect class="" style="--i:65" x="602.3" y="240.5" width="6.3" height="179.5" rx="2"/><rect class="pk" style="--i:66" x="611.5" y="39.6" width="6.3" height="380.4" rx="2"/><rect class="" style="--i:67" x="620.8" y="71.8" width="6.3" height="348.2" rx="2"/><rect class="" style="--i:68" x="630.0" y="100.6" width="6.3" height="319.4" rx="2"/><rect class="" style="--i:69" x="639.3" y="148.7" width="6.3" height="271.3" rx="2"/><rect class="" style="--i:70" x="648.5" y="145.2" width="6.3" height="274.8" rx="2"/><rect class="" style="--i:71" x="657.8" y="47.6" width="6.3" height="372.4" rx="2"/><rect class="" style="--i:72" x="667.0" y="97.6" width="6.3" height="322.4" rx="2"/><rect class="" style="--i:73" x="676.3" y="120.7" width="6.3" height="299.3" rx="2"/><rect class="" style="--i:74" x="685.5" y="145.6" width="6.3" height="274.4" rx="2"/><rect class="" style="--i:75" x="694.8" y="116.9" width="6.3" height="303.1" rx="2"/><rect class="" style="--i:76" x="704.0" y="188.6" width="6.3" height="231.4" rx="2"/><rect class="" style="--i:77" x="713.3" y="124.8" width="6.3" height="295.2" rx="2"/><rect class="" style="--i:78" x="722.5" y="57.8" width="6.3" height="362.2" rx="2"/><rect class="" style="--i:79" x="731.8" y="200.2" width="6.3" height="219.8" rx="2"/><rect class="" style="--i:80" x="741.0" y="0.0" width="6.3" height="420.0" rx="2"/><rect class="" style="--i:81" x="750.3" y="197.4" width="6.3" height="222.6" rx="2"/><rect class="" style="--i:82" x="759.5" y="225.6" width="6.3" height="194.4" rx="2"/><rect class="" style="--i:83" x="768.8" y="132.2" width="6.3" height="287.8" rx="2"/><rect class="" style="--i:84" x="778.0" y="21.5" width="6.3" height="398.5" rx="2"/><rect class="" style="--i:85" x="787.3" y="96.9" width="6.3" height="323.1" rx="2"/><rect class="" style="--i:86" x="796.5" y="52.1" width="6.3" height="367.9" rx="2"/><rect class="" style="--i:87" x="805.8" y="58.7" width="6.3" height="361.3" rx="2"/><rect class="" style="--i:88" x="815.0" y="72.1" width="6.3" height="347.9" rx="2"/><rect class="" style="--i:89" x="824.3" y="166.0" width="6.3" height="254.0" rx="2"/><rect class="" style="--i:90" x="833.5" y="165.4" width="6.3" height="254.6" rx="2"/><rect class="" style="--i:91" x="842.8" y="189.4" width="6.3" height="230.6" rx="2"/><rect class="" style="--i:92" x="852.0" y="133.3" width="6.3" height="286.7" rx="2"/><rect class="" style="--i:93" x="861.3" y="47.3" width="6.3" height="372.7" rx="2"/><rect class="" style="--i:94" x="870.5" y="27.3" width="6.3" height="392.7" rx="2"/><rect class="" style="--i:95" x="879.8" y="156.1" width="6.3" height="263.9" rx="2"/></svg></div>
+  <div class="sample">Sample data</div>
+</section>
+<section class="slide bg-black solo" data-dur="6000" aria-label="Slide 10 of 13">
+  <div class="brand"><span>Code Wrapped</span><span>Last 365 days</span></div>
+  <div class="lead rv">Your AI tools processed</div>
+      <div class="hero rv count" data-n="1.19" data-dec="2" style="--d:250">1.19<small>B</small></div>
+      <div class="sub rv" style="--d:1200">tokens, cached context included. About <b>9,200</b> novels' worth of text.</div>
+  <div class="sample">Sample data</div>
+</section>
+<section class="slide bg-paper " data-dur="7000" aria-label="Slide 11 of 13">
+  <div class="brand"><span>Code Wrapped</span><span>Last 365 days</span></div>
+  <div class="lead rv">Your go-to AI was</div>
+      <div class="hero word rv" style="--d:250;font-size:217px">Claude Code</div>
+      <div class="sub rv" style="--d:900"><b>79%</b> of your tokens.</div>
+      <div class="art"><div class="rows"><div class="row rv" style="--d:700"><div class="rl"><span>Claude Code</span><b>946M</b></div><div class="track"><div class="fill top" style="--w:100.0%;--i:0"></div></div></div><div class="row rv" style="--d:860"><div class="rl"><span>Codex</span><b>170M</b></div><div class="track"><div class="fill" style="--w:17.9%;--i:1"></div></div></div><div class="row rv" style="--d:1020"><div class="rl"><span>Gemini CLI</span><b>76.4M</b></div><div class="track"><div class="fill" style="--w:8.1%;--i:2"></div></div></div></div></div>
+  <div class="sample">Sample data</div>
+</section>
+<section class="slide bg-navy solo" data-dur="8000" aria-label="Slide 12 of 13">
+  <div class="brand"><span>Code Wrapped</span><span>Last 365 days</span></div>
+  <div class="lead rv">In 2000, two people writing 426K lines by hand would need</div>
+    <div class="hero strike rv" style="--d:300">15 <small>years</small></div>
+    <div class="lead rv" style="--d:2000">You did it in</div>
+    <div class="hero now rv" style="--d:2300">12 <small>months</small></div>
+  <div class="sample">Sample data</div>
+</section>
+<section class="slide bg-orange outro" data-dur="0" aria-label="Slide 13 of 13">
+  <div class="brand"><span>Code Wrapped</span><span>Last 365 days</span></div>
+  <div class="lead rv">That's a wrap, NIKO.</div>
+    <div class="grid"><div class="tile rv" style="--d:400"><div class="v" style="font-size:120px">426K</div><div class="k">lines written</div></div><div class="tile rv" style="--d:550"><div class="v" style="font-size:109px">1,194</div><div class="k">commits</div></div><div class="tile rv" style="--d:700"><div class="v" style="font-size:120px">8pm</div><div class="k">favorite hour</div></div><div class="tile rv" style="--d:850"><div class="v" style="font-size:120px">Wed</div><div class="k">favorite day</div></div><div class="tile rv wide" style="--d:1000"><div class="v" style="font-size:111px">Claude Code</div><div class="k">go-to AI</div></div></div>
+    <div class="art"></div>
+    <button type="button" class="again rv" style="--d:1200" data-again>Watch again</button>
+  <div class="sample">Sample data</div>
+</section>
+  </div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var root = document.documentElement;
+  root.classList.add("js");
+  var slides = [].slice.call(document.querySelectorAll(".slide"));
+  if (!slides.length) return;
+  var prog = document.getElementById("prog"), stage = document.getElementById("stage"), vp = document.getElementById("vp");
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var EDGE = { "bg-navy": "#081530", "bg-orange": "#FF5B1F", "bg-paper": "#f4f3ee", "bg-black": "#0a0a0a" };
+  var cur = -1, timer = 0, startedAt = 0, left = 0, paused = false, frames = [];
+
+  slides.forEach(function () { var i = document.createElement("i"); i.appendChild(document.createElement("b")); prog.appendChild(i); });
+  var ticks = [].slice.call(prog.children);
+
+  function fit() { root.style.setProperty("--s", Math.min(innerWidth / 1080, innerHeight / 1920)); }
+  fit(); addEventListener("resize", fit);
+
+  function countUp(el) {
+    var n = parseFloat(el.getAttribute("data-n")), dec = +el.getAttribute("data-dec") || 0, sep = el.hasAttribute("data-sep");
+    var small = el.querySelector("small"), suf = small ? small.outerHTML : "";
+    var delay = (parseFloat(getComputedStyle(el).getPropertyValue("--d")) || 0) + 150, dur = 1500, t0 = 0;
+    function show(v) { var s = v.toFixed(dec); if (sep) s = Math.round(v).toLocaleString("en-US"); el.innerHTML = s + suf; }
+    if (reduce) return show(n);
+    show(0);
+    function step(t) {
+      if (!t0) t0 = t;
+      var k = Math.min(1, Math.max(0, (t - t0 - delay) / dur));
+      show(n * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) frames.push(requestAnimationFrame(step));
+    }
+    frames.push(requestAnimationFrame(step));
+  }
+
+  function go(n) {
+    n = Math.max(0, Math.min(slides.length - 1, n));
+    frames.forEach(cancelAnimationFrame); frames = [];
+    clearTimeout(timer);
+    if (cur >= 0) slides[cur].classList.remove("on");
+    cur = n;
+    var s = slides[cur];
+    void s.offsetWidth; // restart this slide's animations
+    s.classList.add("on");
+    for (var k in EDGE) if (s.classList.contains(k)) vp.style.setProperty("--edge", EDGE[k]);
+    [].forEach.call(s.querySelectorAll(".count"), countUp);
+    ticks.forEach(function (t, i) {
+      t.className = i < cur ? "done" : "";
+      var b = t.firstChild; b.style.animation = "none"; void b.offsetWidth; b.style.animation = "";
+    });
+    var dur = +s.getAttribute("data-dur") || 0;
+    if (dur) { ticks[cur].style.setProperty("--dur", dur + "ms"); ticks[cur].className = "now"; left = dur; arm(); }
+    else ticks[cur].className = "done";
+    setPaused(false);
+  }
+  function arm() { startedAt = Date.now(); clearTimeout(timer); timer = setTimeout(function () { go(cur + 1); }, left); }
+  function setPaused(p) {
+    if (p === paused) return;
+    paused = p; stage.classList.toggle("paused", p);
+    var dur = +slides[cur].getAttribute("data-dur") || 0;
+    if (!dur) return;
+    if (p) { clearTimeout(timer); left -= Date.now() - startedAt; }
+    else arm();
+  }
+
+  // Tap the left third to go back, anywhere else to go on. Hold to pause.
+  var downAt = 0, holdT = 0, held = false;
+  vp.addEventListener("pointerdown", function (e) {
+    if (e.target.closest("[data-again]")) return;
+    downAt = Date.now(); held = false;
+    holdT = setTimeout(function () { held = true; setPaused(true); }, 220);
+  });
+  vp.addEventListener("pointerup", function (e) {
+    clearTimeout(holdT);
+    if (e.target.closest("[data-again]")) return;
+    if (held) { setPaused(false); return; }
+    if (!downAt) return;
+    var r = stage.getBoundingClientRect();
+    go((e.clientX - r.left) / r.width < 0.3 ? cur - 1 : cur + 1);
+  });
+  vp.addEventListener("pointercancel", function () { clearTimeout(holdT); if (held) setPaused(false); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); go(cur + 1); }
+    else if (e.key === "ArrowLeft") go(cur - 1);
+    else if (e.key === "p") setPaused(!paused);
+  });
+  document.addEventListener("visibilitychange", function () { setPaused(document.hidden); });
+  [].forEach.call(document.querySelectorAll("[data-again]"), function (b) { b.addEventListener("click", function () { go(0); }); });
+
+  window.CodeWrapped = { go: go, get count() { return slides.length; } };
+  go(0);
+})();
+</script>
+</body>
+</html>

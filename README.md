@@ -1,6 +1,6 @@
 # Code Wrapped
 
-A Claude Code skill that turns a git repo's history into a shareable, Spotify-Wrapped style stats card.
+A Claude Code skill that turns a git repo's history into a shareable, Spotify-Wrapped style stats card, plus a tap-through story of your year across repos and AI tools.
 
 Point it at a repo. It asks you a few questions, reads the log, does the math, and hands you two ready-to-post images.
 
@@ -132,53 +132,70 @@ The stage uses `justify-content:space-between`, so spare vertical room spreads e
 
 `example/` holds a real card in both formats - `preview-feed.png` / `index-feed.html` (4:5) and `preview.png` / `index.html` (9:16) - generated from a private repo over 2026-05-07 to 2026-08-25: 781K lines, 3,733 files, 1,466 commits, 188 focused hours, peak hour 8pm.
 
-## Heptagon Year (token usage)
+## Code Wrapped story
 
-`heptagon-year/index.html` is a second, separate card: 365 days of Claude Code token usage drawn as a heptagon spiral, in the Skeypr week-wheel style. Each side is a weekday, each lap is a week, the centre is a year ago and the rim is today. It is one self-contained HTML file and it is built for a phone: tap or drag the spiral, or step day by day with the arrows.
+`story/code-wrapped.mjs` turns your year into a tap-through story, Spotify Wrapped style. One fact per screen, each with its own animated reveal. You open it on a phone and tap through.
 
-It ships with sample data and says so on the page. To load real numbers:
+![Code Wrapped story, every screen](example/preview-story.png)
+
+<sub>Above: every screen of `example/story.html`, made with `--sample` placeholder numbers. Each screen says "Sample data".</sub>
+
+The screens, in order (a screen is skipped when there is nothing to show):
+
+| Screen | The fact | The animation |
+|---|---|---|
+| Intro | Your name, the date range, how many repos and AI tools | Title rises in |
+| Lines | Lines of code written | Count-up |
+| Commits | Commits, files, focused hours | Count-up |
+| Favorite time | The hour you commit most | A clock hand sweeps around and lands on it |
+| Persona | Early Bird, Day Shifter, Sunset Shipper or Night Owl | Word drops in |
+| Favorite day | The weekday you commit most | The Skeypr week wheel spins and lights that day |
+| Streak | Longest run of days with a commit | One dot per day pops in |
+| Language | Your top language, with the next three | Bars grow |
+| Biggest day | The day with the most lines | The year rises as a skyline, that day lit |
+| Tokens | Tokens through all your AI tools | Count-up |
+| Go-to AI | Your most used AI tool, with the split | Bars grow |
+| Era | How long 2000-era hand coding would have taken, struck out, then how long it took you | Strike-through, then the real number |
+| Wrap | Five headline numbers and Watch again | Tiles rise in |
+
+### Run it
+
+Run it on the machine where you code. Node 18 or newer, no install:
 
 ```bash
-npx ccusage@latest claude daily --json > claude-usage.json
+node story/code-wrapped.mjs --repos ~/code --name NIKO
 ```
 
-Open the page, expand "Load your own usage export", and choose that file or paste its contents. The data stays in that browser. To publish a card with your numbers in it, set `BAKED` at the top of the script to the parsed rows.
+It writes `code-wrapped.html`. Open it on your phone: tap the right side to go on, the left side to go back, hold to pause.
 
-### Combined card: Wrapped plus the token week
+- `--repos <folder>` finds every git repo under that folder, up to four levels deep, and counts each commit once. Default: the current folder.
+- Only **your** commits count: the emails in your git config. Use `--author a@x.com,b@y.com` to set them, or `--all-authors` for everyone.
+- `--year 2026`, `--since 2026-01-01 --until 2026-06-30`, or `--all-time`. Default: the last 365 days.
+- `--export stats.json` saves the numbers. `--data stats.json` builds the story from that file, on any machine.
+- `--sample` uses placeholder numbers.
 
-`heptagon-year/combine.mjs` takes a 9:16 story card the skill made and rebuilds it around one drawing that replaces the Code clock bar graph: the Skeypr week wheel, laid out the way the app lays it out, holding the last 365 days of Claude Code tokens.
+### AI tools it reads
 
-![Code Wrapped with the token week](example/preview-tokens.png)
+Found automatically when their logs are on the machine:
 
-<sub>Above: `example/index-tokens.html`. The git stats are real. The token numbers are sample data, and the card says so.</sub>
+| Tool | Where |
+|---|---|
+| Claude Code | `~/.claude/projects/**/*.jsonl` (or `CLAUDE_CONFIG_DIR`) |
+| Codex CLI | `~/.codex/sessions` and `archived_sessions` (or `CODEX_HOME`) |
+| Gemini CLI | `~/.gemini/tmp/*/chats/*.json` (or `GEMINI_DATA_DIR`) |
 
-How to read it (same rules as the Skeypr week view):
+For any other tool, export a daily JSON with [ccusage](https://github.com/ryoppippi/ccusage) and add it: `--import "Cursor=cursor-daily.json"`. Imported tools count toward the totals and the go-to AI split, but not the favorite hour, since a daily export has no times.
 
-- **Each side is a day.** Today's face sits at the bottom. The label outside is the day and its token total.
-- **Each face splits in two.** The first half is AM, the second half is PM.
-- **The hub is midnight, the outer edge is noon.** AM hours climb outward, PM hours come back in.
-- **Each cell is one hour of one weekday**, summed over the last 365 days, with the token amount written in it.
-- **Colour is the amount**, in six stepped bands like a weather radar. The key under the wheel gives where each band starts.
-
-Run it on the machine where you use Claude Code. Node only, no install:
-
-```bash
-node heptagon-year/combine.mjs --card example/index.html --out card-tokens.html
-```
-
-It reads `~/.claude/projects/**/*.jsonl` (token counts and timestamps only, never message text), buckets by your local date and hour, and writes static HTML. Nothing leaves the machine. ccusage has no hour-of-day report, which is why this reads the logs itself.
-
-- `--export claude-usage.json` writes the daily and hour-by-hour numbers to a file. `--usage claude-usage.json` builds from that file on another machine.
-- `--sample` uses placeholder numbers and labels the card "Sample data".
-- `--no-cache-reads` leaves cache-read tokens out of every count.
-- `--logs <dir>` points at a different Claude config dir.
-
-Story format only. The 4:5 feed card has no room for it and the script refuses it. Lines, files, commits and hours move to a strip under the wheel and docs vs code becomes a slim bar; content overflow on the 1080x1920 stage is 0. The radar bands are the one place a card leaves the single-accent rule, on purpose.
+`--no-cache-reads` leaves cached context out of every token count. `--no-ai` skips AI tools entirely.
 
 Two things to know:
 
-- **Claude Code keeps 30 days of logs by default.** Unless `cleanupPeriodDays` was raised in `~/.claude/settings.json`, older days will be empty.
-- **The cost figure is an API-rate estimate from ccusage**, not what a subscription was billed.
+- **Claude Code keeps 30 days of logs by default.** Unless `cleanupPeriodDays` was raised in `~/.claude/settings.json`, older Claude Code days will be missing. Raise it now to keep next year's.
+- **Gemini CLI's log format is still changing.** The reader is tolerant, but treat Gemini numbers as best effort.
+
+### What it reads
+
+The same rules as the card. Commit metadata from `git log` (timestamps, emails, changed paths, added-line counts), and from AI logs only token counts and timestamps. It never reads file contents or message text, never makes a network request, and never writes anywhere but the output file. The story discloses when you work, hour by hour; think before you post one made from a client repo.
 
 ## License
 

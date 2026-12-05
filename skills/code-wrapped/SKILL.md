@@ -46,6 +46,17 @@ None of that is secret code, but on a client engagement it is often commercially
 
 ---
 
+## Story mode
+
+If the user asks for a story, slides, "one fact per screen", a year across several repos, or their AI token usage, build the story instead of the card. It is a separate script in this repo, `story/code-wrapped.mjs`, and it does its own collection, so Steps 1 to 4 below do not apply to it.
+
+1. Ask the same Step 0 questions, except the tool: the story finds Claude Code, Codex and Gemini CLI logs itself. Ask for a folder of repos instead of one repo if they code in several.
+2. Run `node story/code-wrapped.mjs --repos <folder> --name <NAME> --out <out>/code-wrapped.html`. Add `--year`, `--since`/`--until` or `--all-time` from their answer.
+3. If it reports no commits, their git email probably differs from the one in their config: ask for it and pass `--author`.
+4. Hand over the HTML file and tell them to open it on their phone. Say which AI tools it found, from the line it prints.
+
+---
+
 ## Step 0 — interview the user first
 
 Ask before running anything. Use the AskUserQuestion tool so these come as pickable options, not a wall of prose. Batch them into one call.
