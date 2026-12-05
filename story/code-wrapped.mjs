@@ -11,6 +11,7 @@
 //   node story/code-wrapped.mjs --year 2026 --out wrapped-2026.html
 //   node story/code-wrapped.mjs --export stats.json      (numbers only; drop it into the web app)
 //   node story/code-wrapped.mjs --sample                 (placeholder numbers)
+//   add --no-open to skip opening the result in your browser
 //
 // AI tools read automatically when their logs exist on this machine:
 //   Claude Code  ~/.claude/projects/**/*.jsonl          (CLAUDE_CONFIG_DIR)
@@ -26,7 +27,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -293,7 +294,16 @@ async function main() {
   if (!app.includes(slot)) throw new Error('web/index.html is missing the data slot');
   const out = home(String(args.out || 'code-wrapped.html'));
   fs.writeFileSync(out, app.replace(slot, () => `<script type="application/json" id="cw-data">${JSON.stringify(raw).replace(/</g, '\\u003c')}</script>`));
-  console.log(`Wrote ${out}. Open it on your phone.`);
+  console.log(`Wrote ${out}. Send it to your phone to tap through it there.`);
+  if (!args['no-open']) openFile(path.resolve(out));
+}
+
+// Open the finished story in the default browser. Best effort: if it fails,
+// the path above is all anyone needs.
+function openFile(file) {
+  const [cmd, a] = process.platform === 'win32' ? ['cmd', ['/c', 'start', '', file]]
+    : process.platform === 'darwin' ? ['open', [file]] : ['xdg-open', [file]];
+  try { spawn(cmd, a, { stdio: 'ignore', detached: true }).on('error', () => {}).unref(); } catch {}
 }
 
 main().catch((e) => { console.error('Error: ' + e.message); process.exit(1); });

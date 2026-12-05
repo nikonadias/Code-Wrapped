@@ -2,6 +2,24 @@
 
 A Claude Code skill that turns a git repo's history into a shareable, Spotify-Wrapped style stats card, plus a tap-through story of your year across repos and AI tools.
 
+## Quick start: your Code Wrapped story
+
+Everything runs on your own machine. Nothing is uploaded. You need [Git](https://git-scm.com) and [Node.js](https://nodejs.org) 18 or newer; there is nothing to install.
+
+```bash
+git clone https://github.com/nikonadias/Code-Wrapped.git
+cd Code-Wrapped
+node story/code-wrapped.mjs --repos ~/code --name YOURNAME
+```
+
+Point `--repos` at the folder that holds your projects (on Windows, something like `--repos C:\Users\you\code`). It reads your commits plus your Claude Code, Codex and Gemini CLI logs, writes `code-wrapped.html`, and opens it in your browser. Send that file to your phone to tap through it there.
+
+No terminal? Open `web/index.html` in your browser instead. It walks you through adding your files by hand, and still reads everything locally.
+
+The rest of this README covers the original stats card (a Claude Code skill), then [the story](#code-wrapped-story-web-app) in detail.
+
+## The stats card
+
 Point it at a repo. It asks you a few questions, reads the log, does the math, and hands you two ready-to-post images.
 
 | File | Size | Where it goes |
@@ -140,7 +158,7 @@ The stage uses `justify-content:space-between`, so spare vertical room spreads e
 
 <sub>Above: every screen, made with "Play the sample" placeholder numbers. Each screen says "Sample data".</sub>
 
-**Everything is read in the browser.** Nothing is uploaded, and the page makes no network requests beyond loading its font. It is one self-contained HTML file, so it can be hosted anywhere static, GitHub Pages included.
+**Everything is read in the browser.** Nothing is uploaded, and the page makes no network requests beyond loading its font (without a connection it falls back to your system font). It is one self-contained HTML file: open it straight from the cloned repo.
 
 ### Using it
 
@@ -176,7 +194,7 @@ A GPU fluid simulation in the style of Jos Stam's Stable Fluids: semi-Lagrangian
 
 ### From the command line
 
-`story/code-wrapped.mjs` does the collecting for you and writes the same app with your numbers already inside, so the file opens straight into your story:
+`story/code-wrapped.mjs` does the collecting for you and writes the same app with your numbers already inside, then opens it in your browser (`--no-open` to skip that):
 
 ```bash
 node story/code-wrapped.mjs --repos ~/code --name NIKO

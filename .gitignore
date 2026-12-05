@@ -10,3 +10,7 @@ scratch/
 
 # Local Claude Code settings, if you install the skill project-scoped.
 .claude/settings.local.json
+
+# What story/code-wrapped.mjs writes by default: your own numbers.
+code-wrapped.html
+stats.json
