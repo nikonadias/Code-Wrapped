@@ -132,70 +132,68 @@ The stage uses `justify-content:space-between`, so spare vertical room spreads e
 
 `example/` holds a real card in both formats - `preview-feed.png` / `index-feed.html` (4:5) and `preview.png` / `index.html` (9:16) - generated from a private repo over 2026-05-07 to 2026-08-25: 781K lines, 3,733 files, 1,466 commits, 188 focused hours, peak hour 8pm.
 
-## Code Wrapped story
+## Code Wrapped story (web app)
 
-`story/code-wrapped.mjs` turns your year into a tap-through story, Spotify Wrapped style. One fact per screen, each with its own animated reveal. You open it on a phone and tap through.
+`web/index.html` is a web app anyone can use. People add their files, and it plays their year back as a tap-through story, Spotify Wrapped style: one fact per screen, each with its own reveal, over a live fluid simulation that reacts to every reveal and to your finger.
 
 ![Code Wrapped story, every screen](example/preview-story.png)
 
-<sub>Above: every screen of `example/story.html`, made with `--sample` placeholder numbers. Each screen says "Sample data".</sub>
+<sub>Above: every screen, made with "Play the sample" placeholder numbers. Each screen says "Sample data".</sub>
 
-The screens, in order (a screen is skipped when there is nothing to show):
+**Everything is read in the browser.** Nothing is uploaded, and the page makes no network requests beyond loading its font. It is one self-contained HTML file, so it can be hosted anywhere static, GitHub Pages included.
 
-| Screen | The fact | The animation |
+### Using it
+
+1. **Commits.** The page shows a one-line `git log` command to copy (one repo, or a whole folder of repos on Mac, Linux or Windows). Run it, then add the `git.txt` it makes. Add as many as you like; commits are counted once. Tap the emails that are yours.
+2. **AI tools, optional.** Pick the folder each tool keeps its logs in: `~/.claude`, `~/.codex`, `~/.gemini`. For any other tool, drop in a [ccusage](https://github.com/ryoppippi/ccusage) daily JSON; the file name becomes the tool name.
+3. **Make it.** Add a name, pick last 365 days, this year, last year or all time, and press Make my Wrapped.
+
+In the story: tap the right side to go on, the left to go back, hold to pause, drag to stir the ink.
+
+Gathering files works best on a computer (phones cannot pick folders). The story itself plays anywhere.
+
+### The screens
+
+| Screen | The fact | The reveal |
 |---|---|---|
-| Intro | Your name, the date range, how many repos and AI tools | Title rises in |
-| Lines | Lines of code written | Count-up |
-| Commits | Commits, files, focused hours | Count-up |
-| Favorite time | The hour you commit most | A clock hand sweeps around and lands on it |
+| Intro | Name, date range, repos and AI tools | Title rises out of the ink |
+| Lines | Lines of code written | Count-up, then an ink burst |
+| Commits | Commits, files, focused hours | Count-up, then an ink burst |
+| Favorite time | The hour you commit most | A clock hand sweeps round, trailing ink, and lands on it |
 | Persona | Early Bird, Day Shifter, Sunset Shipper or Night Owl | Word drops in |
-| Favorite day | The weekday you commit most | The Skeypr week wheel spins and lights that day |
+| Favorite day | The weekday you commit most | The Skeypr week wheel spins and that day's face bursts |
 | Streak | Longest run of days with a commit | One dot per day pops in |
-| Language | Your top language, with the next three | Bars grow |
-| Biggest day | The day with the most lines | The year rises as a skyline, that day lit |
+| Language | Top language, with the next three | Bars grow |
+| Biggest day | The day with the most lines | The year rises as a skyline, that day bursts |
 | Tokens | Tokens through all your AI tools | Count-up |
-| Go-to AI | Your most used AI tool, with the split | Bars grow |
-| Era | How long 2000-era hand coding would have taken, struck out, then how long it took you | Strike-through, then the real number |
-| Wrap | Five headline numbers and Watch again | Tiles rise in |
+| Go-to AI | Most used AI tool, with the split | Bars grow |
+| Era | How long 2000-era hand coding would take, struck out, then how long it took you | Ink sweeps along the strike, then the real number lands |
+| Wrap | Headline numbers, Watch again, Make another | Tiles rise in |
 
-### Run it
+### The fluid
 
-Run it on the machine where you code. Node 18 or newer, no install:
+A GPU fluid simulation in the style of Jos Stam's Stable Fluids: semi-Lagrangian advection, vorticity confinement and a Jacobi pressure solve, written in WebGL with half-float textures. Each slide sets the water colour and its own inks. It turns itself off, and the slides fall back to flat colour, when WebGL is missing or the system asks for reduced motion.
+
+### From the command line
+
+`story/code-wrapped.mjs` does the collecting for you and writes the same app with your numbers already inside, so the file opens straight into your story:
 
 ```bash
 node story/code-wrapped.mjs --repos ~/code --name NIKO
 ```
 
-It writes `code-wrapped.html`. Open it on your phone: tap the right side to go on, the left side to go back, hold to pause.
-
-- `--repos <folder>` finds every git repo under that folder, up to four levels deep, and counts each commit once. Default: the current folder.
-- Only **your** commits count: the emails in your git config. Use `--author a@x.com,b@y.com` to set them, or `--all-authors` for everyone.
+- `--repos <folder>` finds every git repo under it. Default: the current folder.
+- Only your commits count: the emails in your git config. `--author a@x.com,b@y.com` to set them, `--all-authors` for everyone.
 - `--year 2026`, `--since 2026-01-01 --until 2026-06-30`, or `--all-time`. Default: the last 365 days.
-- `--export stats.json` saves the numbers. `--data stats.json` builds the story from that file, on any machine.
-- `--sample` uses placeholder numbers.
+- It reads Claude Code, Codex and Gemini CLI logs on its own. `--import "Cursor=cursor-daily.json"` adds another tool. `--no-cache-reads` leaves cached context out of token counts; `--no-ai` skips AI tools.
+- `--export stats.json` saves just the numbers, which the web app also accepts.
 
-### AI tools it reads
+### Worth knowing
 
-Found automatically when their logs are on the machine:
-
-| Tool | Where |
-|---|---|
-| Claude Code | `~/.claude/projects/**/*.jsonl` (or `CLAUDE_CONFIG_DIR`) |
-| Codex CLI | `~/.codex/sessions` and `archived_sessions` (or `CODEX_HOME`) |
-| Gemini CLI | `~/.gemini/tmp/*/chats/*.json` (or `GEMINI_DATA_DIR`) |
-
-For any other tool, export a daily JSON with [ccusage](https://github.com/ryoppippi/ccusage) and add it: `--import "Cursor=cursor-daily.json"`. Imported tools count toward the totals and the go-to AI split, but not the favorite hour, since a daily export has no times.
-
-`--no-cache-reads` leaves cached context out of every token count. `--no-ai` skips AI tools entirely.
-
-Two things to know:
-
-- **Claude Code keeps 30 days of logs by default.** Unless `cleanupPeriodDays` was raised in `~/.claude/settings.json`, older Claude Code days will be missing. Raise it now to keep next year's.
+- **Claude Code keeps 30 days of logs by default.** Unless `cleanupPeriodDays` was raised in `~/.claude/settings.json`, older Claude Code days are missing. Raise it now to keep next year's.
 - **Gemini CLI's log format is still changing.** The reader is tolerant, but treat Gemini numbers as best effort.
-
-### What it reads
-
-The same rules as the card. Commit metadata from `git log` (timestamps, emails, changed paths, added-line counts), and from AI logs only token counts and timestamps. It never reads file contents or message text, never makes a network request, and never writes anywhere but the output file. The story discloses when you work, hour by hour; think before you post one made from a client repo.
+- **Imported tools have no times**, so they count toward the totals and the go-to AI, not the favorite hour.
+- **What it reads:** commit metadata (timestamps, emails, changed paths, added-line counts) and, from AI logs, token counts and timestamps. Never file contents or message text. The story shows when you work, hour by hour, so think before posting one made from a client repo.
 
 ## License
 
